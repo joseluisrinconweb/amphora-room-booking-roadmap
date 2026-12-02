@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Amphora · Reserva de salas — roadmap (Fase 1 + Fase 2)</title>
+<style>
+  :root{
+    --bg:#e9e9ec; --phone-bg:#fafafa; --ink:#1a1a1a; --muted:#5a5a5a; --line:#e3e3e3;
+    --dark:#2f2f33; --appbar:#1f1f23;
+    --libre:#1b6b3a; --libre-bg:#e7f2ea; --libre-bd:#bfe0c8;
+    --ocu:#4d4d4d; --ocu-bg:#efefef; --ocu-bd:#d9d9d9;
+    --sin:#8a4b00; --sin-bg:#f6ece0; --sin-bd:#e6cdaa;
+    --accent:#1b5e7a; --accent-bg:#e6f1f6; --accent-bd:#c3e0ec;
+    --appbarH:140px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  button{font-family:inherit;cursor:pointer}
+  input{font-family:inherit}
+
+  /* App chrome (entorno de demo / roadmap) */
+  .appbar{position:sticky;top:0;z-index:20;background:var(--appbar);color:#fff;padding:12px 18px 0}
+  .appbar .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .appbar .brand{display:flex;flex-direction:column;line-height:1.2}
+  .appbar .brand b{font-size:15px;font-weight:700}
+  .appbar .brand small{font-size:11px;color:#b9b9c0}
+  .appbar .right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .badge-sim{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#cfcfd4;border:1px solid #585860;border-radius:999px;padding:4px 9px}
+  .btn-reset{display:inline-flex;align-items:center;gap:6px;border:1px solid #55555e;background:transparent;color:#e6e6ea;font-size:13px;font-weight:600;padding:7px 12px;border-radius:9px}
+  .btn-reset:hover{background:#2c2c32}
+  .tabs{display:flex;gap:4px;margin-top:12px;overflow-x:auto}
+  .tab{border:none;background:transparent;color:#aeaeb6;font-size:13px;font-weight:600;padding:10px 12px;border-bottom:2px solid transparent;white-space:nowrap}
+  .tab.active{color:#fff;border-bottom-color:#fff}
+  .phase-banner{background:#26262b;color:#d7d7dd;padding:9px 18px;font-size:12px;line-height:1.45}
+  .phase-banner b{color:#fff}
+  .phase-banner .tag{display:inline-block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;border-radius:999px;padding:2px 8px;margin-right:8px}
+  .phase-banner .tag.p1{background:#1b6b3a;color:#fff}
+  .phase-banner .tag.p2{background:#1b5e7a;color:#fff}
+  .phase-banner .tag.cmp{background:#45454d;color:#fff}
+  .phase-banner .cal{display:block;margin-top:4px;color:#9a9aa2;font-size:11px}
+
+  main{padding:22px 16px 40px}
+  .stage{display:flex;justify-content:center}
+  .phone{position:relative;width:390px;height:844px;max-width:100%;background:var(--phone-bg);border-radius:34px;border:1px solid #d0d0d4;box-shadow:0 22px 50px rgba(0,0,0,.18);overflow:hidden}
+  .phone-inner{position:absolute;inset:0}
+  .screen{position:absolute;inset:0;display:none;flex-direction:column}
+  .screen.active{display:flex}
+
+  .s-header{background:var(--dark);color:#fff;padding:14px 18px 15px}
+  .s-header .back{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:#cfcfd4;min-height:32px;background:none;border:none}
+  .s-title{font-size:21px;font-weight:700}
+  .s-sub{font-size:13px;color:#c7c7cc;margin-top:3px}
+  .s-meta{display:flex;gap:14px;margin-top:8px;font-size:12.5px;color:#d2d2d6;flex-wrap:wrap}
+  .s-meta .mi{display:inline-flex;align-items:center;gap:4px}
+  .s-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .s-foot{padding:12px 16px;border-top:1px solid var(--line);background:#fff;display:flex;flex-direction:column;gap:9px}
+  .cta{display:flex;align-items:center;justify-content:center;min-height:50px;background:var(--dark);color:#fff;border-radius:11px;font-size:16px;font-weight:600;width:100%;border:none}
+  .cta[disabled]{background:#b9b9bd;cursor:not-allowed}
+  .cta.secondary{min-height:46px;background:#fff;color:var(--dark);border:1px solid #cdcdcd;font-size:15px}
+
+  /* Buscador — banner de acceso */
+  .findbar{margin:12px 14px 2px;border:1px solid var(--accent-bd);background:var(--accent-bg);border-radius:12px;padding:13px 14px;display:flex;align-items:center;gap:12px;width:calc(100% - 28px);text-align:left}
+  .findbar .ico{flex:none;width:36px;height:36px;border-radius:9px;background:#fff;border:1px solid var(--accent-bd);display:flex;align-items:center;justify-content:center;color:var(--accent)}
+  .findbar .t{flex:1}
+  .findbar .t b{display:block;font-size:14px;font-weight:700;color:#134b61}
+  .findbar .t span{display:block;font-size:11.5px;color:#36708a;margin-top:1px}
+
+  .summary{padding:12px 18px;background:#fff;border-bottom:1px solid #ececec}
+  .summary .n{font-size:14px;font-weight:600}
+  .legend{display:flex;gap:14px;margin-top:8px;font-size:11px;color:#5a5a5a;flex-wrap:wrap}
+  .legend span{display:inline-flex;align-items:center;gap:4px}
+  .list{padding:12px 14px 20px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+  .card-top{display:block;width:100%;text-align:left;border:none;background:#fff;padding:13px 14px 11px}
+  .card .row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .card .name{font-size:16px;font-weight:600}
+  .pill{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+  .pill.libre{background:var(--libre-bg);border:1px solid var(--libre-bd);color:var(--libre)}
+  .pill.ocupada{background:var(--ocu-bg);border:1px solid var(--ocu-bd);color:var(--ocu)}
+  .pill.sin{background:var(--sin-bg);border:1px solid var(--sin-bd);color:var(--sin)}
+  .card .meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font-size:12.5px;color:var(--muted)}
+  .card .meta-l{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .card .meta .mi{display:inline-flex;align-items:center;gap:4px}
+  .card .chev{flex:none}
+  .card .dispo{margin-top:8px;font-size:13px;font-weight:500}
+  .huecos{padding:2px 14px 12px}
+  .hlabel{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#8a8a8a;margin-bottom:6px}
+  .chips{display:flex;gap:8px}
+  .chip{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #c6c6c6;border-radius:9px;background:#fff;font-size:14px;font-weight:600;color:var(--ink)}
+  .chip.static{cursor:default}
+  .sinnote{margin:0 14px 12px;font-size:12px;color:var(--sin);background:var(--sin-bg);border:1px solid var(--sin-bd);border-radius:8px;padding:8px 10px}
+  .list-foot{text-align:center;font-size:11px;color:#9a9a9a;padding:6px 0 2px}
+
+  /* Secciones de formulario */
+  .sec{padding:16px 18px 0}
+  .sec h3{font-size:13px;font-weight:600;margin:0 0 9px}
+  .seg{display:flex;gap:8px}
+  .seg button{flex:1;min-height:46px;border-radius:10px;border:1px solid #c6c6c6;background:#fff;color:var(--ink);font-size:14px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+  .seg button.sel{background:var(--dark);border-color:var(--dark);color:#fff}
+  .seg button[disabled]{background:#f3f3f3;border-color:#e2e2e2;color:#b4b4b4;cursor:not-allowed}
+  .seg button small{font-size:9px;font-weight:500;color:#9a9a9a;margin-top:1px}
+  .seg button.sel small{color:#d0d0d4}
+  .note{font-size:11px;color:#9a9a9a;margin:6px 0 0}
+  /* Campos nativos tipo iOS */
+  .nativefield{width:100%;min-height:50px;border:1px solid #cdcdcd;border-radius:12px;padding:0 14px;font-size:16px;font-weight:600;background:#fff;color:var(--ink);-webkit-appearance:none;margin-top:4px}
+  .df-hint{font-size:12px;color:var(--accent);font-weight:600;margin-top:8px}
+  .df-hint b{color:var(--accent)}
+  .checkrow{display:flex;align-items:center;gap:12px;min-height:52px;border:1px solid #cdcdcd;border-radius:12px;background:#fff;padding:0 14px;margin-top:4px;cursor:pointer}
+  .checkrow input[type=checkbox]{width:22px;height:22px;accent-color:var(--dark);flex:none}
+  .checkrow .ck-txt{display:flex;flex-direction:column;line-height:1.2}
+  .checkrow .ck-txt b{font-size:14px;font-weight:600}
+  .checkrow .ck-txt small{font-size:11px;color:#8a8a8a;margin-top:1px}
+  .timefield{margin-top:10px}
+  .timefield input[type=time]{width:100%;min-height:50px;border:1px solid #cdcdcd;border-radius:12px;padding:0 14px;font-size:16px;font-weight:600;background:#fff;color:var(--ink);-webkit-appearance:none}
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+  .tslot{min-height:44px;border-radius:10px;border:1px solid #c6c6c6;background:#fff;color:var(--ink);font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center}
+  .tslot.sel{background:var(--dark);border-color:var(--dark);color:#fff}
+  .stepper{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 0}
+  .stepper .lab{font-size:13px;font-weight:600}
+  .stepper .sub{font-size:11px;color:#8a8a8a;margin-top:2px}
+  .stepper .ctrls{display:flex;align-items:center;gap:14px}
+  .stepper button{width:40px;height:40px;border-radius:999px;border:1px solid #cdcdcd;background:#fff;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center}
+  .stepper button[disabled]{color:#c4c4c4;cursor:not-allowed}
+  .stepper .val{font-size:16px;font-weight:600;min-width:24px;text-align:center}
+
+  /* Resultados */
+  .searchsum{margin:12px 14px 4px;border:1px solid var(--accent-bd);background:var(--accent-bg);border-radius:11px;padding:11px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px;width:calc(100% - 28px);text-align:left}
+  .searchsum .sv{font-size:12.5px;font-weight:600;color:#134b61;line-height:1.3}
+  .searchsum .edit{font-size:12px;font-weight:700;color:var(--accent);white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+  .rescount{padding:6px 18px 2px;font-size:11.5px;color:#8a8a8a}
+  .reslist{padding:6px 14px 16px}
+  .rescard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+  .rescard.best{border-color:var(--libre-bd);box-shadow:0 0 0 1px var(--libre-bd)}
+  .rescard .row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .rescard .name{font-size:16px;font-weight:600}
+  .bestbadge{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;color:var(--libre);background:var(--libre-bg);border:1px solid var(--libre-bd);border-radius:999px;padding:3px 9px;white-space:nowrap}
+  .reason{font-size:12px;color:var(--libre);margin-top:6px}
+  .resmeta{display:flex;gap:14px;flex-wrap:wrap;margin-top:9px;font-size:12.5px;color:var(--muted)}
+  .resmeta .mi{display:inline-flex;align-items:center;gap:4px}
+  .resslot{margin-top:9px;font-size:13px;font-weight:600}
+  .rescard .cta{margin-top:12px;min-height:44px;font-size:15px}
+
+  .empty{margin:16px 18px 6px;display:flex;gap:11px;align-items:flex-start;background:var(--sin-bg);border:1px solid var(--sin-bd);border-radius:12px;padding:14px}
+  .empty svg{flex-shrink:0;margin-top:1px}
+  .empty .et{font-size:15px;font-weight:700;color:var(--sin)}
+  .empty .ed{font-size:13px;color:#7a5a30;margin-top:3px}
+  .alts{padding:4px 18px 16px}
+  .altlabel{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#8a8a8a;margin:6px 0 8px}
+  .alt{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:0 14px;margin-bottom:8px;border:1px solid #cdcdcd;border-radius:10px;background:#fff;font-size:14px;font-weight:600;color:var(--ink)}
+  .alt .sub{font-size:11px;color:#8a8a8a;font-weight:500}
+
+  /* Detalle / timeline */
+  .daybar{padding:11px 18px;background:#fff;border-bottom:1px solid #ececec;display:flex;justify-content:space-between;align-items:center}
+  .daybar .d{font-size:13px;font-weight:600}
+  .hint{padding:8px 10px 2px 18px;font-size:11px;color:#8a8a8a}
+  .slots-day{padding:4px 14px 12px}
+  .slot-row{display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 14px;margin-bottom:6px;border-radius:10px;width:100%;text-align:left}
+  .slot-row.libre{border:1px solid var(--libre-bd);background:#f1f8f3}
+  .slot-row.ocupada{border:1px solid #e6e6e6;background:#f4f4f4;color:#8f8f8f}
+  .slot-row .t{font-size:15px;font-weight:600}
+  .slot-row.ocupada .t{font-weight:400}
+  .slot-row .st{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+  .slot-row.libre .st{color:var(--libre)}
+  .slot-row.ocupada .st{color:#9a9a9a;font-weight:500}
+
+  /* Revisión */
+  .hyp{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--accent);background:var(--accent-bg);border:1px solid var(--accent-bd);border-radius:999px;padding:4px 10px;margin:16px 18px 0}
+  .rcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px;margin:14px 18px 18px}
+  .rcard .rname{font-size:17px;font-weight:600}
+  .rcard .rmeta{display:flex;gap:14px;margin-top:7px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+  .rcard .rmeta .mi{display:inline-flex;align-items:center;gap:4px}
+  .rcard .rwhen{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid #eee;font-size:14px;font-weight:600}
+  .field{padding:0 18px}
+  .field label{display:block;font-size:13px;font-weight:600;margin-bottom:7px}
+  .field .req{color:#b00020}
+  .field input{width:100%;min-height:46px;border:1px solid #cdcdcd;border-radius:10px;padding:0 13px;font-size:15px;margin-bottom:16px}
+  .aforo{padding:8px 18px 0;font-size:11.5px}
+  .invalid{margin:0 18px;padding:10px 12px;border-radius:10px;background:#fbeaea;border:1px solid #f0c9c9;color:#9a2a2a;font-size:12px}
+
+  .confirm{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 24px;text-align:center}
+  .confirm .ok{width:84px;height:84px;border-radius:999px;background:var(--libre-bg);border:1px solid var(--libre-bd);display:flex;align-items:center;justify-content:center;margin-bottom:20px}
+  .confirm h2{font-size:23px;font-weight:700;margin:0}
+  .confirm p{font-size:14px;color:var(--muted);margin:6px 0 0}
+  .rec{width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 16px;margin-top:24px;text-align:left}
+  .rec .li{display:flex;justify-content:space-between;padding:9px 0;font-size:14px}
+  .rec .li+.li{border-top:1px solid #f0f0f0}
+  .rec .k{color:#8a8a8a}
+  .rec .v{font-weight:600}
+  .outscope{width:100%;font-size:11.5px;color:#9a9a9a;margin-top:14px;line-height:1.45}
+
+  /* Comparativa */
+  .compare{display:flex;gap:28px;justify-content:center;flex-wrap:wrap}
+  .col{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .col .clabel{font-size:13px;font-weight:700;color:#3a3a3f;display:inline-flex;align-items:center;gap:7px}
+  .col .ctag{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:3px 8px;border-radius:999px}
+  .ctag.before{background:#efe2e2;color:#8a3030}
+  .ctag.after{background:var(--libre-bg);color:var(--libre)}
+  .compare .phone{height:760px}
+  .pdolor{padding:12px 18px;border-top:1px solid var(--line);background:#fbfbfb;font-size:12px;color:var(--sin);line-height:1.4}
+
+  [hidden]{display:none !important}
+
+  @media (max-width:520px){
+    main{padding:0}
+    .stage{padding:0}
+    .phone{width:100%;height:calc(100dvh - var(--appbarH));border-radius:0;border:none;box-shadow:none}
+    .compare{gap:0}
+    .compare .phone{height:calc(100dvh - var(--appbarH))}
+    .col{width:100%}
+  }
+</style>
+</head>
+<body>
+
+<header class="appbar" id="appbar">
+  <div class="top">
+    <div class="brand"><b>Amphora · Reserva de salas</b><small>Roadmap de producto — prototipo de demostración</small></div>
+    <div class="right">
+      <span class="badge-sim">Datos simulados</span>
+      <button class="btn-reset" id="reset"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Reiniciar</button>
+    </div>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab" data-phase="compare" role="tab">Antes / Después</button>
+    <button class="tab active" data-phase="1" role="tab">Fase 1 · Quick win</button>
+    <button class="tab" data-phase="2" role="tab">Fase 2 · Búsqueda por necesidades</button>
+  </div>
+</header>
+<div class="phase-banner" id="phase-banner"></div>
+
+<main>
+  <!-- ===== COMPARATIVA ===== -->
+  <section id="view-compare" hidden>
+    <div class="compare">
+      <div class="col">
+        <div class="clabel"><span class="ctag before">Actual</span> Hay que entrar sala por sala</div>
+        <div class="phone"><div class="phone-inner"><div class="screen active">
+          <div class="s-header"><div class="s-title" style="font-size:20px">Salas</div><div class="s-sub">Lunes 9 de noviembre</div></div>
+          <div style="padding:11px 18px;background:#f2f2f2;border-bottom:1px solid #e3e3e3;font-size:13px;color:#555">Selecciona una sala para ver su disponibilidad.</div>
+          <div class="s-body" id="compare-before"></div>
+          <div class="pdolor"><strong>Punto de dolor:</strong> reservar lleva &gt;3 min y obliga a consultar 5–6 salas.</div>
+        </div></div></div>
+      </div>
+      <div class="col">
+        <div class="clabel"><span class="ctag after">Fase 1</span> Disponibilidad de un vistazo</div>
+        <div class="phone"><div class="phone-inner"><div class="screen active">
+          <div class="s-header"><div class="s-title" style="font-size:20px">Salas</div><div class="s-sub">Lunes 9 de noviembre · 10:00</div></div>
+          <div class="summary"><div class="n">4 de 10 salas libres ahora</div>
+            <div class="legend">
+              <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1b6b3a" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>Libre</span>
+              <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#4d4d4d" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>Ocupada</span>
+              <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8a4b00" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>Sin huecos</span>
+            </div>
+          </div>
+          <div class="s-body"><div class="list" id="compare-after"></div></div>
+        </div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== APP (Fase 1 y Fase 2) ===== -->
+  <section id="view-app">
+    <div class="stage">
+      <div class="phone"><div class="phone-inner">
+
+        <!-- LISTADO -->
+        <div class="screen active" id="scr-listado">
+          <div class="s-header">
+            <div class="s-title" style="font-size:20px">Salas</div>
+            <div class="s-sub">Lunes 9 de noviembre · 10:00</div>
+          </div>
+          <div class="s-body">
+            <button class="findbar" id="findbar" data-act="buscar-open" hidden>
+              <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
+              <span class="t"><b>Encuentra tu sala</b><span>Dinos qué necesitas y te proponemos la mejor</span></span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#36708a" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+            <div class="summary" style="border-top:0">
+              <div class="n" id="lst-resumen">4 de 10 salas libres ahora</div>
+              <div class="legend">
+                <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1b6b3a" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>Libre</span>
+                <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#4d4d4d" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>Ocupada</span>
+                <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8a4b00" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>Sin huecos</span>
+              </div>
+            </div>
+            <div class="list" id="listado-body"></div>
+          </div>
+        </div>
+
+        <!-- BUSCAR -->
+        <div class="screen" id="scr-buscar">
+          <div class="s-header">
+            <button class="back" data-act="listado"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Volver</button>
+            <div class="s-title" style="font-size:19px;margin-top:4px">Encuentra tu sala</div>
+            <div class="s-sub">Define lo que necesita tu reunión</div>
+          </div>
+          <div class="s-body" id="buscar-body"></div>
+          <div class="s-foot"><button class="cta" data-act="buscar-run">Buscar salas disponibles</button></div>
+        </div>
+
+        <!-- RESULTADOS -->
+        <div class="screen" id="scr-resultados">
+          <div class="s-header">
+            <button class="back" data-act="buscar-open"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Volver a la búsqueda</button>
+            <div class="s-title" style="font-size:19px;margin-top:4px">Salas recomendadas</div>
+          </div>
+          <div class="s-body" id="resultados-body"></div>
+        </div>
+
+        <!-- DETALLE -->
+        <div class="screen" id="scr-detalle">
+          <div class="s-header">
+            <button class="back" data-act="listado"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Volver</button>
+            <div class="s-title" id="det-nombre" style="margin-top:4px">Sala</div>
+            <div class="s-meta" id="det-meta"></div>
+          </div>
+          <div class="daybar"><span class="d">Lunes 9 de noviembre</span><span class="pill" id="det-pill"></span></div>
+          <div class="hint">Toca un hueco libre para reservarlo</div>
+          <div class="s-body"><div class="slots-day" id="detalle-slots"></div></div>
+        </div>
+
+        <!-- REVISIÓN -->
+        <div class="screen" id="scr-revision">
+          <div class="s-header">
+            <button class="back" data-act="back"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Volver</button>
+            <div class="s-title" style="font-size:19px;margin-top:4px">Revisa tu reserva</div>
+          </div>
+          <div class="s-body">
+            <div class="hyp" id="rev-hyp"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1b5e7a" stroke-width="2.2" aria-hidden="true"><path d="M13 2L3 14h7l-1 8 10-12h-7z"/></svg><span id="rev-hyp-txt">Reserva rápida · hipótesis</span></div>
+            <div class="rcard">
+              <div class="rname" id="rev-sala">Sala</div>
+              <div class="rmeta" id="rev-meta"></div>
+              <div class="rwhen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2f2f33" stroke-width="1.9" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg><span id="rev-fecha">Lunes 9 nov</span> · <span id="rev-when">10:00–10:30</span></div>
+            </div>
+            <div class="invalid" id="rev-invalid" hidden></div>
+            <div class="field">
+              <label for="titulo">Título de la reunión <span class="req">*</span></label>
+              <input id="titulo" type="text" placeholder="Ej. Sync producto">
+              <label for="organizador">Organizador <span class="req">*</span></label>
+              <input id="organizador" type="text" value="Jose R.">
+            </div>
+            <div class="sec" style="padding-top:0">
+              <h3>Duración</h3>
+              <div class="seg" id="rev-dur"></div>
+              <div class="note" id="rev-durnote" style="color:#8a4b00" hidden></div>
+              <div class="note">15 min: supuesto pendiente de validación técnica.</div>
+            </div>
+            <div class="stepper">
+              <div><div class="lab">Asistentes</div><div class="sub" id="rev-aforo-max">Máx 4 (aforo de la sala)</div></div>
+              <div class="ctrls">
+                <button id="pers-minus" aria-label="Quitar asistente">−</button>
+                <span class="val" id="rev-people" aria-live="polite">3</span>
+                <button id="pers-plus" aria-label="Añadir asistente">+</button>
+              </div>
+            </div>
+            <div class="aforo" id="rev-aforo">Reunión dentro del aforo de la sala.</div>
+          </div>
+          <div class="s-foot">
+            <button class="cta" id="btn-confirm" data-act="confirm">Confirmar reserva</button>
+            <button class="cta secondary" id="btn-toresultados" data-act="to-resultados" hidden>Volver a los resultados</button>
+          </div>
+        </div>
+
+        <!-- CONFIRMACIÓN -->
+        <div class="screen" id="scr-confirmacion">
+          <div class="confirm">
+            <div class="ok"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#1b6b3a" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg></div>
+            <h2>Reserva confirmada</h2>
+            <p>Tu sala está reservada. Puedes modificarla desde “Mis reservas”.</p>
+            <div class="rec">
+              <div class="li"><span class="k">Reunión</span><span class="v" id="cf-reunion">—</span></div>
+              <div class="li"><span class="k">Sala</span><span class="v" id="cf-sala">—</span></div>
+              <div class="li"><span class="k">Fecha</span><span class="v" id="cf-fecha">—</span></div>
+              <div class="li"><span class="k">Horario</span><span class="v" id="cf-horario">—</span></div>
+              <div class="li"><span class="k">Duración</span><span class="v" id="cf-dur">—</span></div>
+              <div class="li"><span class="k">Asistentes</span><span class="v" id="cf-asist">—</span></div>
+              <div class="li"><span class="k">Organizador</span><span class="v" id="cf-org">—</span></div>
+            </div>
+          </div>
+          <div class="s-foot">
+            <button class="cta" data-act="listado">Volver al listado</button>
+            <button class="cta secondary" data-act="revision-keep">Modificar reserva</button>
+          </div>
+        </div>
+
+        <!-- SIN HUECOS -->
+        <div class="screen" id="scr-sinhuecos">
+          <div class="s-header">
+            <button class="back" data-act="listado"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Volver</button>
+            <div class="s-title" id="sin-nombre" style="margin-top:4px">Sala</div>
+            <div class="s-meta" id="sin-meta"></div>
+          </div>
+          <div class="empty" style="margin-top:16px">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8a4b00" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>
+            <div><div class="et">Sin huecos disponibles hoy</div><div class="ed">Esta sala está completa el lunes 9 de noviembre. Revisa otra sala o consulta otro día.</div></div>
+          </div>
+          <div class="hint">Agenda del día — todo ocupado</div>
+          <div class="s-body"><div class="slots-day" id="sinhuecos-slots"></div></div>
+          <div class="s-foot"><button class="cta" data-act="listado">Ver otras salas</button></div>
+        </div>
+
+      </div></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var NOW=600, D0=540, D1=1080;
+  var SIM_TODAY='2026-11-09'; // "hoy" simulado (lunes 9 nov)
+  var DIAS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'], DIASL=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  var MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'], MESESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+
+  var ROOMS = [
+    { nombre:'Sala Luna',     cap:4,  pantalla:true,  planta:1, busy:[[540,600],[720,870],[930,990]] },
+    { nombre:'Sala Nube',     cap:6,  pantalla:false, planta:3, busy:[[540,600],[690,780],[810,1080]] },
+    { nombre:'Sala Isla',     cap:2,  pantalla:true,  planta:1, busy:[[540,600],[630,720],[750,1080]] },
+    { nombre:'Sala Volcán',   cap:12, pantalla:true,  planta:2, busy:[[540,600],[780,930]] },
+    { nombre:'Sala Bosque',   cap:12, pantalla:true,  planta:1, busy:[[540,720],[810,960]] },
+    { nombre:'Sala Mar',      cap:8,  pantalla:false, planta:2, busy:[[540,660],[720,810]] },
+    { nombre:'Sala Sol',      cap:4,  pantalla:true,  planta:3, busy:[[540,630],[690,750]] },
+    { nombre:'Sala Montaña',  cap:10, pantalla:true,  planta:2, busy:[[540,840],[900,990]] },
+    { nombre:'Sala Río',      cap:3,  pantalla:false, planta:1, busy:[[540,690],[720,900]] },
+    { nombre:'Sala Desierto', cap:6,  pantalla:true,  planta:2, busy:[[540,1080]] }
+  ];
+  var ACTUAL = ROOMS.map(function(r){return r.nombre;}).slice().sort(function(a,b){return a.localeCompare(b,'es');});
+
+  var ICON = {
+    libre:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1b6b3a" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>',
+    ocupada:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#4d4d4d" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>',
+    sin:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8a4b00" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>',
+    user:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M16 20v-2a4 4 0 0 0-8 0v2"/><circle cx="12" cy="8" r="3"/></svg>',
+    screen:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg>'
+  };
+
+  var DEFAULTS = {
+    phase:1, screen:'listado',
+    salaIdx:0, start:600, dur:30, people:1, origin:'listado', fecha:SIM_TODAY, titulo:'', organizador:'Jose R.',
+    search:{ people:4, fecha:SIM_TODAY, horario:'ahora', startProg:720, dur:30, pantalla:true },
+    results:[]
+  };
+  var state = JSON.parse(JSON.stringify(DEFAULTS));
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function fmt(m){ return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+(m%60)).slice(-2); }
+  function free(busy,start,dur){ var end=start+dur; if(end>D1||start<D0) return false; for(var i=0;i<busy.length;i++){ if(start<busy[i][1]&&end>busy[i][0]) return false; } return true; }
+  function grid(){ var g=[]; for(var s=D0;s<D1;s+=30) g.push(s); return g; }
+  function parseD(f){ var p=String(f).split('-'); return new Date(+p[0], (+p[1])-1, +p[2]); }
+  function isToday(f){ return f===SIM_TODAY; }
+  function fechaCorta(f){ var d=parseD(f); return DIAS[d.getDay()]+' '+d.getDate()+' '+MESES[d.getMonth()]; }
+  function fechaLarga(f){ var d=parseD(f); return DIASL[d.getDay()]+' '+d.getDate()+' de '+MESESL[d.getMonth()]; }
+
+  function meta(r){
+    var g=grid(), b=r.busy;
+    var fg=function(s){ return free(b,s,30); };
+    var anyFree=g.some(function(s){return s>=NOW&&fg(s);});
+    var estado = !anyFree?'sin':(fg(NOW)?'libre':'ocupada');
+    var dispo, color, libreHasta='';
+    if(estado==='libre'){ var nb=b.map(function(x){return x[0];}).filter(function(x){return x>NOW;}).sort(function(a,z){return a-z;}); libreHasta=fmt(nb.length?nb[0]:D1); dispo='Libre hasta '+libreHasta; color='#1b6b3a'; }
+    else if(estado==='ocupada'){ var fs=g.filter(function(s){return s>=NOW&&fg(s);}); dispo='Se libera a las '+fmt(fs[0]); color='#5a5a5a'; }
+    else { dispo='Sin huecos disponibles hoy'; color='#8a4b00'; }
+    var wins=g.filter(function(s){return s>=NOW&&fg(s)&&!(s-30>=D0&&fg(s-30));}).slice(0,2);
+    return { estado:estado, dispo:dispo, color:color, huecos:wins, libreHasta:libreHasta };
+  }
+  function statusLabel(e){ return e==='libre'?'Libre ahora':(e==='ocupada'?'Ocupada':'Sin huecos'); }
+  function chooseDur(busy,start,cur){ var a=[15,30,60].filter(function(d){return free(busy,start,d);}); var pref=[cur,30,15,60]; for(var i=0;i<pref.length;i++){ if(a.indexOf(pref[i])>=0) return pref[i]; } return a[0]||15; }
+
+  /* ---------- LISTADO ---------- */
+  function roomCard(i, interactive){
+    var e=ROOMS[i], m=meta(e);
+    var pantalla = e.pantalla ? '<span class="mi">'+ICON.screen+'Pantalla</span>' : '';
+    var top = interactive ? '<button class="card-top" data-act="detalle" data-idx="'+i+'">' : '<div class="card-top">';
+    var topEnd = interactive ? '</button>' : '</div>';
+    var pillLabel = m.estado==='libre' ? ('Libre hasta '+m.libreHasta) : statusLabel(m.estado);
+    var sinnote = m.estado==='sin' ? '<div class="sinnote">No quedan huecos hoy. Consulta el detalle o prueba otra sala.</div>' : '';
+    var huecos='';
+    if(m.estado==='ocupada' && m.huecos.length){
+      var chips=m.huecos.map(function(s){
+        if(interactive) return '<button class="chip" data-act="revision" data-idx="'+i+'" data-start="'+s+'" data-origin="listado" aria-label="Reservar a las '+fmt(s)+'">'+fmt(s)+'</button>';
+        return '<div class="chip static">'+fmt(s)+'</div>';
+      }).join('');
+      huecos='<div class="huecos"><div class="hlabel">Siguiente hora disponible</div><div class="chips">'+chips+'</div></div>';
+    }
+    var chevron = interactive ? '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b4b4b4" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>' : '';
+    return '<div class="card">'+top+
+      '<div class="row"><div class="name">'+esc(e.nombre)+'</div><span class="pill '+m.estado+'">'+ICON[m.estado]+pillLabel+'</span></div>'+
+      '<div class="meta"><div class="meta-l"><span class="mi" aria-label="Capacidad '+e.cap+' personas">'+ICON.user+e.cap+' pers.</span>'+pantalla+'</div>'+chevron+'</div>'+
+      topEnd+huecos+sinnote+'</div>';
+  }
+  function orderIdx(){
+    var rank={libre:0,ocupada:1,sin:2};
+    return ROOMS.map(function(r,i){return i;}).sort(function(a,z){
+      var ra=rank[meta(ROOMS[a]).estado], rz=rank[meta(ROOMS[z]).estado];
+      if(ra!==rz) return ra-rz;
+      if(ra===0) return ROOMS[a].cap-ROOMS[z].cap;
+      return 0;
+    });
+  }
+  function renderListado(){
+    var ord=orderIdx();
+    $('listado-body').innerHTML = ord.map(function(i){return roomCard(i,true);}).join('')+'<div class="list-foot">Disponibilidad simulada para la prueba técnica</div>';
+    $('compare-after').innerHTML = ord.map(function(i){return roomCard(i,false);}).join('')+'<div class="list-foot">Disponibilidad simulada</div>';
+    var libres=ROOMS.filter(function(r){return meta(r).estado==='libre';}).length;
+    $('lst-resumen').textContent = libres+' de '+ROOMS.length+' salas libres ahora';
+    $('compare-before').innerHTML = ACTUAL.map(function(n){ return '<div style="display:flex;justify-content:space-between;align-items:center;padding:17px 18px;border-bottom:1px solid #ececec;font-size:16px"><span>'+n+'</span><span style="color:#9a9a9a" aria-hidden="true">&gt;</span></div>'; }).join('');
+    $('findbar').hidden = (state.phase!==2);
+  }
+
+  /* ---------- DETALLE / SIN HUECOS ---------- */
+  function metaRow(e){ return '<span class="mi">'+ICON.user+e.cap+' personas</span>'+(e.pantalla?'<span class="mi">'+ICON.screen+'Pantalla</span>':'')+'<span>Planta '+e.planta+'</span>'; }
+  function renderDetalle(){
+    var e=ROOMS[state.salaIdx], m=meta(e);
+    $('det-nombre').textContent=e.nombre; $('det-meta').innerHTML=metaRow(e);
+    var pill=$('det-pill'); pill.className='pill '+m.estado; pill.textContent=m.dispo;
+    $('detalle-slots').innerHTML = grid().map(function(s){
+      var libre=free(e.busy,s,30);
+      if(libre) return '<button class="slot-row libre" data-act="revision" data-idx="'+state.salaIdx+'" data-start="'+s+'" data-origin="detalle"><span class="t">'+fmt(s)+'</span><span class="st"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1b6b3a" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>Libre<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1b6b3a" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></span></button>';
+      return '<div class="slot-row ocupada"><span class="t">'+fmt(s)+'</span><span class="st"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9a9a9a" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>Ocupada</span></div>';
+    }).join('');
+  }
+  function renderSinHuecos(){
+    var e=ROOMS[state.salaIdx];
+    $('sin-nombre').textContent=e.nombre; $('sin-meta').innerHTML=metaRow(e);
+    $('sinhuecos-slots').innerHTML = grid().map(function(s){ return '<div class="slot-row ocupada"><span class="t">'+fmt(s)+'</span><span class="st"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9a9a9a" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>Ocupada</span></div>'; }).join('');
+  }
+
+  /* ---------- BUSCAR ---------- */
+  function searchStart(){ return state.search.horario==='ahora' ? NOW : state.search.startProg; }
+  function renderBuscar(){
+    var s=state.search;
+    var ahoraDisabled = !isToday(s.fecha);
+    var html =
+      '<div class="stepper" style="padding-top:18px"><div><div class="lab">Número de asistentes</div><div class="sub">De 1 a 12 personas</div></div>'+
+        '<div class="ctrls"><button data-act="s-ppl" data-v="-1" '+(s.people<=1?'disabled':'')+'>−</button><span class="val">'+s.people+'</span><button data-act="s-ppl" data-v="1" '+(s.people>=12?'disabled':'')+'>+</button></div></div>'+
+      '<div class="sec"><h3>Fecha</h3>'+
+        '<input type="date" id="s-date" class="nativefield" aria-label="Fecha de la reunión" min="'+SIM_TODAY+'" value="'+s.fecha+'">'+
+        '<div class="df-hint"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true" style="vertical-align:-2px;margin-right:5px"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>'+fechaLarga(s.fecha)+(isToday(s.fecha)?' · <b>Hoy</b>':'')+'</div>'+
+      '</div>'+
+      '<div class="sec"><h3>Horario</h3><div class="seg">'+
+        '<button class="'+(s.horario==='ahora'?'sel':'')+'" data-act="s-horario" data-v="ahora" '+(ahoraDisabled?'disabled':'')+'>Ahora'+(ahoraDisabled?'<small>solo hoy</small>':'')+'</button>'+
+        '<button class="'+(s.horario==='programar'?'sel':'')+'" data-act="s-horario" data-v="programar">Programar</button>'+
+      '</div>'+
+      (s.horario==='programar' ? '<div class="timefield"><div class="note">Hora de inicio</div><input type="time" id="s-time" class="nativefield" step="900" min="09:00" max="17:45" value="'+fmt(s.startProg)+'"></div>' : '')+
+      '</div>'+
+      '<div class="sec"><h3>Duración</h3><div class="seg">'+
+        '<button class="'+(s.dur===15?'sel':'')+'" data-act="s-dur" data-v="15">15 min<small>supuesto</small></button>'+
+        '<button class="'+(s.dur===30?'sel':'')+'" data-act="s-dur" data-v="30">30 min</button>'+
+        '<button class="'+(s.dur===60?'sel':'')+'" data-act="s-dur" data-v="60">60 min</button>'+
+      '</div><div class="note">15 min: supuesto pendiente de validación técnica.</div></div>'+
+      '<div class="sec" style="padding-bottom:18px"><h3>Equipamiento</h3>'+
+        '<label class="checkrow" for="s-pant"><input type="checkbox" id="s-pant"'+(s.pantalla?' checked':'')+'>'+
+          '<span class="ck-txt"><b>Necesito pantalla</b><small>Déjalo sin marcar si no hay requisitos</small></span>'+
+        '</label>'+
+      '</div>';
+    $('buscar-body').innerHTML = html;
+  }
+
+  /* ---------- LÓGICA DE BÚSQUEDA ---------- */
+  function searchMatches(start, dur, people, pantalla){
+    var out=[];
+    for(var i=0;i<ROOMS.length;i++){
+      var r=ROOMS[i];
+      if(r.cap < people) continue;               // criterio 2
+      if(pantalla && !r.pantalla) continue;       // criterio 3
+      if(!free(r.busy, start, dur)) continue;     // criterio 1
+      out.push(i);
+    }
+    out.sort(function(a,z){
+      var sa=ROOMS[a].cap-people, sz=ROOMS[z].cap-people;      // criterio 4: menor sobrante
+      if(sa!==sz) return sa-sz;
+      // criterio 5: si no se necesita pantalla, conservar salas con pantalla (las sin pantalla primero)
+      if(!pantalla){ var pa=ROOMS[a].pantalla?1:0, pz=ROOMS[z].pantalla?1:0; if(pa!==pz) return pa-pz; }
+      return ROOMS[a].cap-ROOMS[z].cap;
+    });
+    return out;
+  }
+  function nextStartWithMatch(fromStart, dur, people, pantalla){
+    for(var s=Math.max(fromStart,D0); s+dur<=D1; s+=30){ if(searchMatches(s,dur,people,pantalla).length) return s; }
+    return null;
+  }
+  function runSearch(){
+    var s=state.search, start=searchStart();
+    state.results = searchMatches(start, s.dur, s.people, s.pantalla);
+    go('resultados');
+  }
+
+  /* ---------- RESULTADOS ---------- */
+  function searchSummaryHTML(){
+    var s=state.search, start=searchStart();
+    var eq = s.pantalla ? 'Pantalla' : 'Sin requisitos';
+    var txt = s.people+' personas · '+fechaCorta(s.fecha)+' · '+fmt(start)+'–'+fmt(start+s.dur)+' · '+eq;
+    return '<button class="searchsum" data-act="buscar-open"><span class="sv">'+txt+'</span><span class="edit"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Editar</span></button>';
+  }
+  function renderResultados(){
+    var s=state.search, start=searchStart(), end=start+s.dur, res=state.results;
+    var html = searchSummaryHTML();
+    if(res.length){
+      html += '<div class="rescount">'+res.length+(res.length===1?' sala compatible':' salas compatibles')+' con tu reunión</div><div class="reslist">';
+      res.forEach(function(idx, k){
+        var r=ROOMS[idx], best=(k===0);
+        var eq = r.pantalla ? ('<span class="mi">'+ICON.screen+'Pantalla</span>') : '<span class="mi">Sin pantalla</span>';
+        var badge = best ? '<span class="bestbadge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1b6b3a" stroke-width="2.4" aria-hidden="true"><path d="M12 2l2.4 6.9H22l-6 4.3 2.3 7L12 16.9 5.7 20.2 8 13.2l-6-4.3h7.6z"/></svg>Mejor ajuste</span>' : '';
+        var surplus = r.cap - s.people;
+        var reasonBits = [surplus===0 ? 'capacidad exacta para tu reunión' : ('capacidad ajustada (sobran '+surplus+')')];
+        if(s.pantalla) reasonBits.push('pantalla disponible'); else if(!r.pantalla) reasonBits.push('sin equipamiento innecesario');
+        var reason = best ? '<div class="reason">'+(reasonBits[0].charAt(0).toUpperCase()+reasonBits[0].slice(1))+(reasonBits[1]?' y '+reasonBits[1]:'')+'.</div>' : '';
+        html += '<div class="rescard'+(best?' best':'')+'">'+
+          '<div class="row"><div class="name">'+esc(r.nombre)+'</div>'+badge+'</div>'+
+          reason+
+          '<div class="resmeta"><span class="mi">'+ICON.user+'Hasta '+r.cap+'</span>'+eq+'<span class="mi">Planta '+r.planta+'</span></div>'+
+          '<div class="resslot">Disponible '+fmt(start)+'–'+fmt(end)+'</div>'+
+          '<button class="cta" data-act="select" data-idx="'+idx+'">Seleccionar sala</button>'+
+        '</div>';
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="empty"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8a4b00" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.5"/></svg>'+
+        '<div><div class="et">Ninguna sala disponible</div><div class="ed">No hay salas que cumplan estos criterios en el horario indicado. Prueba una de estas alternativas:</div></div></div>';
+      html += '<div class="alts"><div class="altlabel">Alternativas</div>';
+      var nxt = nextStartWithMatch(start+30, s.dur, s.people, s.pantalla);
+      if(nxt!==null) html += '<button class="alt" data-act="alt-next" data-v="'+nxt+'"><span>Consultar el siguiente horario disponible</span><span class="sub">'+fmt(nxt)+'–'+fmt(nxt+s.dur)+'</span></button>';
+      html += '<button class="alt" data-act="buscar-open"><span>Modificar el horario</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b4b4b4" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>';
+      html += '<button class="alt" data-act="alt-dur"><span>Reducir la duración</span><span class="sub">'+(s.dur>15?'probar '+(s.dur===60?'30':'15')+' min':'ya es 15 min')+'</span></button>';
+      if(s.pantalla) html += '<button class="alt" data-act="alt-nopant"><span>Eliminar el requisito de pantalla</span><span class="sub">solo si lo decides</span></button>';
+      html += '</div>';
+    }
+    $('resultados-body').innerHTML = html;
+  }
+
+  /* ---------- REVISIÓN ---------- */
+  var DURS=[15,30,60];
+  function renderRevision(){
+    var e=ROOMS[state.salaIdx];
+    var fromSearch = state.origin==='resultados';
+    $('rev-hyp-txt').textContent = fromSearch ? 'Reserva guiada' : 'Reserva rápida · hipótesis';
+    $('rev-hyp').style.display = (state.origin==='listado'||fromSearch) ? '' : 'none';
+    $('rev-sala').textContent=e.nombre;
+    $('rev-meta').innerHTML='<span class="mi">'+ICON.user+e.cap+' pers.</span>'+(e.pantalla?'<span class="mi">'+ICON.screen+'Pantalla</span>':'')+'<span>Planta '+e.planta+'</span>';
+    $('rev-fecha').textContent=fechaCorta(state.fecha);
+    $('rev-when').textContent = fmt(state.start)+'–'+fmt(state.start+state.dur);
+    var blocked=[];
+    $('rev-dur').innerHTML = DURS.map(function(d){
+      var ok=free(e.busy,state.start,d);
+      if(!ok) blocked.push(d+' min ('+(state.start+d>D1?'fuera de horario':'se solapa con otra reserva')+')');
+      var dis = ok ? '' : ' disabled';
+      var hint = d===15 ? '<small>supuesto</small>':'';
+      return '<button class="'+(d===state.dur?'sel':'')+'"'+dis+' data-act="dur" data-d="'+d+'" aria-pressed="'+(d===state.dur)+'">'+d+' min'+hint+'</button>';
+    }).join('');
+    var dn=$('rev-durnote'); if(blocked.length){ dn.hidden=false; dn.textContent='No cabe: '+blocked.join(' · '); } else { dn.hidden=true; }
+    $('rev-aforo-max').textContent='Máx '+e.cap+' (aforo de la sala)';
+    $('rev-people').textContent=state.people;
+    $('rev-people').style.color = state.people>e.cap ? '#b00020' : '#1a1a1a';
+    $('pers-plus').disabled = state.people>=e.cap;
+    $('pers-minus').disabled = state.people<=1;
+    var over = state.people>e.cap;
+    var durFits = free(e.busy, state.start, state.dur);
+    var invalid = over || !durFits;
+    var af=$('rev-aforo');
+    if(over){ af.textContent='Supera el aforo de '+e.nombre+' ('+e.cap+'). Reduce los asistentes para confirmar.'; af.style.color='#b00020'; af.style.display=''; }
+    else { af.textContent=''; af.style.display='none'; }
+    // aviso de invalidación cuando viene de resultados
+    var inv=$('rev-invalid');
+    if(fromSearch && invalid){
+      inv.hidden=false;
+      inv.textContent = over
+        ? (e.nombre+' no admite '+state.people+' personas (aforo '+e.cap+'). Ajusta los asistentes o vuelve a los resultados para elegir otra sala.')
+        : ('La duración elegida ya no cabe en '+e.nombre+' a esa hora. Cambia la duración o vuelve a los resultados.');
+    } else { inv.hidden=true; }
+    $('btn-toresultados').hidden = !(fromSearch);
+    $('btn-confirm').disabled = invalid;
+  }
+  function renderConfirm(){
+    var e=ROOMS[state.salaIdx];
+    $('cf-reunion').textContent = state.titulo ? state.titulo : 'Reunión sin título';
+    $('cf-sala').textContent=e.nombre;
+    $('cf-fecha').textContent=fechaCorta(state.fecha);
+    $('cf-horario').textContent=fmt(state.start)+'–'+fmt(state.start+state.dur);
+    $('cf-dur').textContent=state.dur+' min';
+    $('cf-asist').textContent=state.people+(state.people===1?' persona':' personas');
+    $('cf-org').textContent = state.organizador ? state.organizador : '—';
+  }
+
+  /* ---------- NAV ---------- */
+  var screens=['listado','buscar','resultados','detalle','revision','confirmacion','sinhuecos'];
+  function show(id){ screens.forEach(function(s){ $('scr-'+s).classList.toggle('active', s===id); }); var a=$('scr-'+id); var body=a.querySelector('.s-body')||a.querySelector('.confirm'); if(body) body.scrollTop=0; }
+  function go(id){
+    state.screen=id;
+    if(id==='buscar') renderBuscar();
+    if(id==='resultados') renderResultados();
+    if(id==='detalle') renderDetalle();
+    if(id==='revision') renderRevision();
+    if(id==='confirmacion') renderConfirm();
+    if(id==='sinhuecos') renderSinHuecos();
+    show(id);
+  }
+
+  document.addEventListener('click', function(ev){
+    var t=ev.target.closest('[data-act]'); if(!t) return;
+    var act=t.getAttribute('data-act');
+    switch(act){
+      case 'detalle': state.salaIdx=+t.getAttribute('data-idx'); state.fecha=SIM_TODAY; go(meta(ROOMS[state.salaIdx]).estado==='sin'?'sinhuecos':'detalle'); break;
+      case 'revision': state.salaIdx=+t.getAttribute('data-idx'); state.start=+t.getAttribute('data-start'); state.origin=t.getAttribute('data-origin'); state.fecha=SIM_TODAY; state.dur=chooseDur(ROOMS[state.salaIdx].busy,state.start,state.dur); go('revision'); break;
+      case 'revision-keep': go('revision'); break;
+      case 'back': go(state.origin==='resultados'?'resultados':(state.origin||'listado')); break;
+      case 'to-resultados': go('resultados'); break;
+      case 'listado': go('listado'); break;
+      case 'buscar-open': go('buscar'); break;
+      case 'buscar-run': runSearch(); break;
+      case 'select':
+        state.salaIdx=+t.getAttribute('data-idx'); state.origin='resultados';
+        state.start=searchStart(); state.dur=state.search.dur; state.people=state.search.people; state.fecha=state.search.fecha;
+        go('revision'); break;
+      case 'dur': if(t.disabled) return; state.dur=+t.getAttribute('data-d'); renderRevision(); break;
+      case 'confirm': if($('btn-confirm').disabled) return; state.titulo=($('titulo').value||'').trim(); state.organizador=($('organizador').value||'').trim(); go('confirmacion'); break;
+      // búsqueda — campos
+      case 's-ppl': { var d=+t.getAttribute('data-v'); state.search.people=Math.max(1,Math.min(12,state.search.people+d)); renderBuscar(); break; }
+      case 'pick-date': if(t.showPicker){ try{ t.showPicker(); }catch(e){} } break;
+      case 'pick-time': if(t.showPicker){ try{ t.showPicker(); }catch(e){} } break;
+      case 's-horario': state.search.horario=t.getAttribute('data-v'); renderBuscar(); break;
+      case 's-dur': state.search.dur=+t.getAttribute('data-v'); renderBuscar(); break;
+      case 's-pant': state.search.pantalla=(t.getAttribute('data-v')==='si'); renderBuscar(); break;
+      // alternativas sin resultados
+      case 'alt-next': state.search.horario='programar'; state.search.startProg=+t.getAttribute('data-v'); runSearch(); break;
+      case 'alt-dur': state.search.dur = (state.search.dur===60?30:(state.search.dur===30?15:15)); runSearch(); break;
+      case 'alt-nopant': state.search.pantalla=false; runSearch(); break;
+    }
+  });
+  document.addEventListener('change', function(ev){
+    var t=ev.target;
+    if(t.id==='s-date'){ state.search.fecha = t.value || SIM_TODAY; if(!isToday(state.search.fecha) && state.search.horario==='ahora'){ state.search.horario='programar'; } renderBuscar(); }
+    else if(t.id==='s-time'){ var pp=String(t.value||'12:00').split(':'); var m=(+pp[0])*60+(+pp[1]); m=Math.max(540,Math.min(1065,m)); state.search.startProg=m; renderBuscar(); }
+    else if(t.id==='s-pant'){ state.search.pantalla = t.checked; }
+  });
+  $('pers-minus').addEventListener('click', function(){ if(state.people>1){ state.people--; renderRevision(); } });
+  $('pers-plus').addEventListener('click', function(){ var cap=ROOMS[state.salaIdx].cap; if(state.people<cap){ state.people++; renderRevision(); } });
+
+  /* ---------- ROADMAP TABS / FASES ---------- */
+  var BANNERS = {
+    compare: '<span class="tag cmp">Comparativa</span> Estado <b>actual</b> frente a la propuesta de la <b>Fase 1</b>.',
+    '1': '<span class="tag p1">Fase 1 · Propuesta prioritaria</span> Optimización del flujo actual mediante una <b>mejora incremental</b>: disponibilidad visible y reserva ágil reutilizando los componentes existentes.',
+    '2': '<span class="tag p2">Fase 2 · Hipótesis de evolución</span> <b>Búsqueda basada en necesidades</b> y optimización de recursos, condicionada a validación con usuarios y viabilidad técnica.<span class="cal">La integración con el calendario corporativo queda fuera de alcance: oportunidad futura pendiente de discovery, no comprometida.</span>'
+  };
+  function setPhase(which){
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(b){ b.classList.toggle('active', b.getAttribute('data-phase')===which); });
+    $('phase-banner').innerHTML = BANNERS[which];
+    if(which==='compare'){ $('view-compare').hidden=false; $('view-app').hidden=true; }
+    else {
+      $('view-compare').hidden=true; $('view-app').hidden=false;
+      state.phase = (which==='2') ? 2 : 1;
+      renderListado();
+      go('listado');
+    }
+    syncAppbar();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(b){ b.addEventListener('click', function(){ setPhase(b.getAttribute('data-phase')); }); });
+
+  /* ---------- RESET ---------- */
+  $('reset').addEventListener('click', function(){
+    var ph=state.phase;
+    state=JSON.parse(JSON.stringify(DEFAULTS)); state.phase=ph;
+    $('titulo').value=''; $('organizador').value='Jose R.';
+    renderListado(); go('listado');
+  });
+
+  function syncAppbar(){ document.documentElement.style.setProperty('--appbarH', $('appbar').offsetHeight+$('phase-banner').offsetHeight+'px'); }
+  window.addEventListener('resize', syncAppbar);
+
+  /* ---------- INIT ---------- */
+  renderListado();
+  setPhase('1');
+  go('listado');
+})();
+</script>
+</body>
+</html>
